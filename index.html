@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RxqorCraft — моды, датапаки и ресурспаки</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* --- СТИЛИ (оставлены без изменений, они идеальны для мобилок) --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background: #0e1621; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #e1e9f0; display: flex; justify-content: center; height: 100vh; overflow: hidden; }
+        
+        .app { width: 100%; max-width: 720px; background: #17212b; display: flex; flex-direction: column; height: 100%; position: relative; }
+        
+        .header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #232e3c; flex-shrink: 0; }
+        .avatar { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; background: #0e1621; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .avatar i { color: #2ea6ff; font-size: 20px; }
+        .title-area h1 { font-size: 15px; font-weight: 600; color: #fff; }
+        .title-area p { font-size: 12px; color: #6c7e91; margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+        .subs { color: #a0b0c0; font-weight: 500; }
+
+        .tabs { display: flex; background: #17212b; border-bottom: 1px solid #232e3c; padding: 0 8px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab { flex: 1; padding: 12px 0; background: none; border: none; color: #7d8e9e; font-size: 13px; font-weight: 500; cursor: pointer; border-bottom: 2px solid transparent; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+        .tab.active { color: #2ea6ff; border-bottom-color: #2ea6ff; }
+        .tab i { font-size: 14px; }
+
+        .content { flex: 1; overflow-y: auto; padding: 12px 16px; padding-bottom: 120px; display: none; flex-direction: column; gap: 12px; }
+        .content.active { display: flex; }
+        
+        .hero { text-align: center; padding: 20px 0; }
+        .hero h2 { font-size: 20px; color: #fff; margin-bottom: 10px; }
+        .hero p { font-size: 13px; color: #8e9fb0; line-height: 1.5; margin: 0 auto 15px; }
+        .hero .highlight { color: #2ea6ff; font-weight: 600; }
+        
+        .rec-container { margin-top: 10px; background: #1c2733; border-radius: 10px; padding: 15px; border: 1px solid #232e3c; }
+        .rec-title { font-size: 13px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; color: #fff; }
+        .rec-title i { color: #f3b23a; }
+        .rec-scroll-wrapper { overflow: hidden; width: 100%; }
+        .rec-scroll { display: flex; gap: 10px; padding-bottom: 5px; width: max-content; animation: marquee 20s linear infinite; }
+        .rec-scroll:hover { animation-play-state: paused; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .rec-item { flex: 0 0 100px; background: #0e1621; border: 1px solid #232e3c; border-radius: 8px; padding: 8px; text-align: center; text-decoration: none; color: inherit; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        .rec-icon { width: 100%; height: 40px; border-radius: 6px; background: #17212b; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #2ea6ff; }
+        .rec-name { font-size: 11px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+
+        .card { background: #1c2733; border: 1px solid #232e3c; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+        .card-top { display: flex; gap: 12px; align-items: flex-start; }
+        .card-icon { width: 56px; height: 56px; border-radius: 8px; background: #0e1621; border: 1px solid #232e3c; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #2ea6ff; flex-shrink: 0; overflow: hidden; }
+        .card-icon img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .card-info { flex: 1; min-width: 0; }
+        .card-title { font-size: 14px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+        .badge { font-size: 10px; font-weight: 600; background: #2ea6ff1a; color: #2ea6ff; padding: 2px 6px; border-radius: 4px; }
+        .card-desc { font-size: 12px; color: #8e9fb0; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .card-meta { display: flex; gap: 12px; font-size: 11px; color: #6c7e91; margin-top: 8px; flex-wrap: wrap; }
+        
+        .btn { padding: 10px 14px; border-radius: 6px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; width: 100%; }
+        .btn-primary { background: #2ea6ff; color: #fff; }
+        .btn-primary:hover { background: #1e88e5; }
+        .btn-secondary { background: transparent; color: #2ea6ff; border: 1px solid #2ea6ff; }
+        .btn-secondary:hover { background: #2ea6ff1a; }
+        
+        .card-actions { display: flex; gap: 8px; margin-top: 4px; }
+        .card-actions .btn { flex: 1; }
+
+        .empty { text-align: center; color: #6c7e91; font-size: 13px; padding: 40px 0; }
+
+        .back-btn { background: none; border: none; color: #8e9fb0; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px; cursor: pointer; margin-bottom: 10px; }
+        .back-btn:hover { color: #fff; }
+        .details-header { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
+        .details-icon { width: 80px; height: 80px; border-radius: 12px; background: #0e1621; border: 1px solid #232e3c; display: flex; align-items: center; justify-content: center; font-size: 36px; color: #2ea6ff; overflow: hidden; flex-shrink: 0; }
+        .details-icon img { width: 100%; height: 100%; object-fit: cover; }
+        .details-info h2 { font-size: 20px; color: #fff; margin-bottom: 6px; }
+        .details-badge { font-size: 12px; font-weight: 600; background: #2ea6ff1a; color: #2ea6ff; padding: 4px 10px; border-radius: 6px; display: inline-block; }
+        
+        .screenshots { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 16px; }
+        .screenshots::-webkit-scrollbar { height: 4px; }
+        .screenshots::-webkit-scrollbar-thumb { background: #2b3a4a; border-radius: 4px; }
+        .screenshots img { height: 160px; border-radius: 8px; border: 1px solid #232e3c; object-fit: cover; background: #0e1621; display: block; }
+
+        .details-desc { font-size: 14px; color: #b0c4d4; line-height: 1.6; margin-bottom: 24px; background: #1c2733; padding: 16px; border-radius: 10px; border: 1px solid #232e3c; }
+        .details-meta { display: flex; gap: 20px; font-size: 13px; color: #6c7e91; margin-bottom: 24px; }
+        .details-meta span { display: flex; align-items: center; gap: 6px; }
+        .details-meta i { color: #2ea6ff; font-size: 16px; }
+
+        .footer { padding: 12px 16px; border-top: 1px solid #232e3c; font-size: 11px; color: #5e6f80; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; flex-shrink: 0; background: #17212b;}
+        .footer a { color: #2ea6ff; text-decoration: none; }
+
+        .floating-banner { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(150%); width: calc(100% - 32px); max-width: 500px; background: #1c2733; border: 1px solid #2ea6ff; border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); z-index: 999; transition: transform 0.4s ease; }
+        .floating-banner.show { transform: translateX(-50%) translateY(0); }
+        .banner-icon { width: 40px; height: 40px; background: #2ea6ff1a; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #2ea6ff; flex-shrink: 0; }
+        .banner-content { flex: 1; }
+        .banner-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+        .banner-desc { font-size: 11px; color: #8e9fb0; }
+        .banner-btn { background: #2ea6ff; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font-size: 12px; text-decoration: none; font-weight: 600; white-space: nowrap; }
+        .banner-close { background: none; border: none; color: #6c7e91; font-size: 18px; cursor: pointer; padding: 4px; }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 2000; opacity: 0; pointer-events: none; transition: 0.2s; padding: 16px; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal { background: #17212b; border: 1px solid #232e3c; border-radius: 12px; padding: 24px 20px; width: 100%; max-width: 340px; text-align: center; position: relative; }
+        .modal i { font-size: 40px; color: #2ea6ff; margin-bottom: 12px; }
+        .modal h3 { font-size: 16px; margin-bottom: 6px; color: #fff; }
+        .modal p { font-size: 13px; color: #8e9fb0; margin-bottom: 16px; }
+        .modal button { background: #2ea6ff; color: #fff; border: none; border-radius: 6px; padding: 10px; font-size: 13px; width: 100%; cursor: pointer; }
+
+        .admin-panel { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 3000; opacity: 0; pointer-events: none; transition: 0.2s; padding: 16px;}
+        .admin-panel.active { opacity: 1; pointer-events: auto; }
+        .admin-box { background: #17212b; border: 1px solid #2ea6ff; border-radius: 12px; padding: 24px; width: 100%; max-width: 420px; position: relative; max-height: 90vh; overflow-y: auto;}
+        .admin-box h2 { font-size: 18px; margin-bottom: 16px; text-align: center; color: #fff; }
+        .admin-box input, .admin-box select { width: 100%; padding: 10px; margin-bottom: 12px; background: #0e1621; border: 1px solid #232e3c; border-radius: 8px; color: #fff; font-size: 14px; }
+        .admin-box input:focus, .admin-box select:focus { outline: none; border-color: #2ea6ff; }
+        .admin-box label { display: block; font-size: 12px; color: #8e9fb0; margin-bottom: 4px; }
+        .admin-close { background: none; border: none; color: #6c7e91; cursor: pointer; font-size: 22px; position: absolute; top: 12px; right: 16px; }
+        .file-upload { display: block; background: #0e1621; border: 1px dashed #232e3c; padding: 15px; text-align: center; border-radius: 8px; cursor: pointer; color: #8e9fb0; font-size: 12px; margin-bottom: 12px; }
+        .file-upload:hover { border-color: #2ea6ff; color: #2ea6ff; }
+        .file-upload input { display: none; }
+
+        @media (max-width: 600px) {
+            .tab { font-size: 11px; gap: 4px; padding: 10px 2px; }
+            .tab i { font-size: 12px; }
+            .content { padding: 10px 12px; padding-bottom: 110px; }
+            .card { padding: 10px; }
+            .card-icon { width: 44px; height: 44px; font-size: 18px; }
+            .card-title { font-size: 13px; }
+            .card-desc { font-size: 11px; -webkit-line-clamp: 2; }
+            .card-meta { font-size: 10px; gap: 8px; margin-top: 6px; }
+            .btn { font-size: 12px; padding: 8px 10px; }
+            .floating-banner { bottom: 10px; width: calc(100% - 20px); padding: 10px 12px; gap: 10px; }
+            .banner-title { font-size: 12px; }
+            .banner-desc { font-size: 10px; }
+            .banner-btn { padding: 6px 10px; font-size: 11px; }
+            
+            .details-header { flex-direction: column; text-align: center; gap: 10px; }
+            .details-icon { width: 64px; height: 64px; font-size: 28px; margin: 0 auto; }
+            .details-info h2 { font-size: 18px; }
+            .screenshots img { height: 120px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <div class="avatar">
+                <img src="logo.png" alt="Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\'fas fa-cube\'></i>';">
+            </div>
+            <div class="title-area">
+                <h1>RxqorCraft</h1>
+                <p><i class="fas fa-check-circle"></i> <span class="subs" id="subscriberCount">...</span> подписчиков</p>
+            </div>
+        </div>
+
+        <div class="tabs" id="mainTabs">
+            <button class="tab active" onclick="switchTab('home', this)"><i class="fas fa-home"></i> Главная</button>
+            <button class="tab" onclick="switchTab('mods', this)"><i class="fas fa-cube"></i> Моды</button>
+            <button class="tab" onclick="switchTab('datapacks', this)"><i class="fas fa-database"></i> Датапаки</button>
+            <button class="tab" onclick="switchTab('resourcepacks', this)"><i class="fas fa-paint-brush"></i> Ресурспаки</button>
+        </div>
+
+        <div class="content active" id="content-home">
+            <div class="hero">
+                <h2>Добро пожаловать в <span class="highlight">RxqorCraft</span></h2>
+                <p>RxqorCraft — это создатель уникального контента для Minecraft. Здесь ты найдешь <b>моды</b>, <b>датапаки</b> и <b>ресурспаки</b>. Все файлы проверены!</p>
+            </div>
+            
+            <div class="rec-container">
+                <div class="rec-title"><i class="fas fa-star"></i> Рекомендуем</div>
+                <div class="rec-scroll-wrapper">
+                    <div class="rec-scroll">
+                        <a href="https://t.me/rxqorcraft" target="_blank" class="rec-item">
+                            <div class="rec-icon"><i class="fas fa-bolt"></i></div>
+                            <div class="rec-name">CrazyEvents</div>
+                        </a>
+                        <a href="https://t.me/rxqorcraft" target="_blank" class="rec-item">
+                            <div class="rec-icon"><i class="fas fa-skull"></i></div>
+                            <div class="rec-name">CrazySurvive</div>
+                        </a>
+                        <a href="https://t.me/rxqorcraft" target="_blank" class="rec-item">
+                            <div class="rec-icon"><i class="fas fa-map"></i></div>
+                            <div class="rec-name">JourneyMap</div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content" id="content-mods"></div>
+        <div class="content" id="content-datapacks"></div>
+        <div class="content" id="content-resourcepacks"></div>
+
+        <div class="content" id="content-details">
+            <button class="back-btn" onclick="goBack()"><i class="fas fa-arrow-left"></i> Назад</button>
+            <div class="details-header">
+                <div class="details-icon" id="det-icon"></div>
+                <div class="details-info">
+                    <h2 id="det-name">Название</h2>
+                    <span class="details-badge" id="det-badge">Тип</span>
+                </div>
+            </div>
+            
+            <div id="det-gallery" class="screenshots"></div>
+            
+            <div class="details-desc" id="det-desc">Описание...</div>
+            <div class="details-meta">
+                <span><i class="fas fa-gamepad"></i> <span id="det-version">1.21.4</span></span>
+                <span><i class="fas fa-hdd"></i> <span id="det-size">2.4 MB</span></span>
+            </div>
+            
+            <!-- Кнопка скачивания на странице подробностей -->
+            <a id="det-download" href="#" download class="btn btn-primary" onclick="showThanks()" style="width: 100%;">
+                <i class="fas fa-download"></i> Скачать файл
+            </a>
+        </div>
+
+        <div class="footer">
+            <span>Telegram: <a href="https://t.me/rxqorcraft" target="_blank">@rxqorcraft</a></span>
+            <span>Все файлы проверены</span>
+        </div>
+    </div>
+
+    <div class="floating-banner" id="tgBanner">
+        <div class="banner-icon"><i class="fab fa-telegram-plane"></i></div>
+        <div class="banner-content">
+            <div class="banner-title">Официальный канал</div>
+            <div class="banner-desc">Свежие моды и датапаки!</div>
+        </div>
+        <a href="https://t.me/rxqorcraft" target="_blank" class="banner-btn">Подписаться</a>
+        <button class="banner-close" onclick="closeBanner()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="modal-overlay" id="thanksModal">
+        <div class="modal">
+            <i class="fas fa-check-circle"></i>
+            <h3>Спасибо за скачивание!</h3>
+            <p>Файл начал загружаться.</p>
+            <button onclick="closeThanks()">Закрыть</button>
+        </div>
+    </div>
+
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-box">
+            <button class="admin-close" onclick="closeAdmin()"><i class="fas fa-times"></i></button>
+            <h2><i class="fas fa-lock" style="color:#2ea6ff; margin-right:8px;"></i>Админка</h2>
+            
+            <div id="authBlock">
+                <input type="password" id="adminPassword" placeholder="Пароль...">
+                <button class="btn btn-primary" onclick="loginAdmin()" style="width: 100%;">Войти</button>
+                <p id="loginError" style="color: #ff4d4d; font-size: 12px; margin-top: 10px; display: none; text-align: center;">Неверный пароль</p>
+            </div>
+
+            <div id="addModForm" style="display: none;">
+                <label>Название</label>
+                <input type="text" id="modName" placeholder="Название">
+                <label>Описание</label>
+                <input type="text" id="modDesc" placeholder="Описание...">
+                <label>Файл (ссылка или имя файла)</label>
+                <input type="text" id="modFile" placeholder="crazy_survive.zip">
+                <label>Тип</label>
+                <select id="modType">
+                    <option value="mods">Мод</option>
+                    <option value="datapacks">Датапак</option>
+                    <option value="resourcepacks">Ресурспак</option>
+                </select>
+                <label>Картинка (Обложка)</label>
+                <label class="file-upload">
+                    <i class="fas fa-cloud-upload-alt"></i> Выбрать
+                    <input type="file" id="modImage" accept="image/*" onchange="previewImage(this)">
+                </label>
+                <div id="imagePreview" style="display:none; margin-bottom:12px; text-align:center;">
+                    <img id="previewImg" style="max-height:80px; border-radius:6px;">
+                </div>
+                <button class="btn btn-primary" onclick="addMod()" style="width: 100%;">Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let previousTab = 'home';
+
+        function checkPassword(input) {
+            return input === "Rxq@" + "kurqor" + "2!";
+        }
+
+        // v15 - Теперь по умолчанию стоит CrazySurvive и его файл
+        let mods = JSON.parse(localStorage.getItem('rxqor_mods_v15')) || [
+            { 
+                id: 1, 
+                name: "CrazyEvents", 
+                desc: "Безумные события каждые 30 секунд. ТНТ, визеры, вардены и другие хаос-эффекты. Игрок должен выживать в условиях постоянного хаоса.", 
+                type: "datapacks", 
+                file: "CrazyEvents.zip", 
+                version: "1.21.4+", 
+                size: "2.4 MB", 
+                downloads: 120, 
+                image: "crazyevents.jpg",
+                screenshots: [] 
+            },
+            { 
+                id: 2, 
+                name: "CrazySurvive", 
+                desc: "Датапак для Minecraft 1.21.4. Игрок маленький, мобы гиганты. 15+ механик: молнии, TNT, наковальни, паутина, лава, телепорт, преследователь, кража предметов, наблюдатели. Автор: RxqorCraft", 
+                type: "datapacks", 
+                file: "CrazySurvive.zip", // ИМЯ ТВОЕГО ФАЙЛА
+                version: "1.21.4", 
+                size: "1.8 MB", 
+                downloads: 0, 
+                image: "crazy_cover.jpg",
+                screenshots: ["crazy_1.jpg", "crazy_2.jpg", "crazy_3.jpg"] 
+            },
+            { 
+                id: 3, 
+                name: "OptiFine", 
+                desc: "Классический мод на оптимизацию и шейдеры. Повышает FPS и добавляет поддержку шейдеров. Обязателен для слабых ПК.", 
+                type: "mods", 
+                file: "optifine.jar", 
+                version: "1.21.4", 
+                size: "4.2 MB", 
+                downloads: 5000, 
+                image: null,
+                screenshots: []
+            },
+            { 
+                id: 4, 
+                name: "Bare Bones", 
+                desc: "Популярный ресурспак в стиле официальных трейлеров Minecraft. Минималистичный и яркий, убирает лишний шум.", 
+                type: "resourcepacks", 
+                file: "barebones.zip", 
+                version: "1.21", 
+                size: "15 MB", 
+                downloads: 3200, 
+                image: null,
+                screenshots: []
+            }
+        ];
+
+        if (!localStorage.getItem('rxqor_mods_v15')) {
+            localStorage.setItem('rxqor_mods_v15', JSON.stringify(mods));
+        }
+
+        function saveMods() {
+            localStorage.setItem('rxqor_mods_v15', JSON.stringify(mods));
+            loadMods();
+        }
+
+        function loadMods() {
+            const modsContainer = document.getElementById('content-mods');
+            const dpContainer = document.getElementById('content-datapacks');
+            const rpContainer = document.getElementById('content-resourcepacks');
+
+            modsContainer.innerHTML = '';
+            dpContainer.innerHTML = '';
+            rpContainer.innerHTML = '';
+
+            let hasMods = false, hasDP = false, hasRP = false;
+
+            mods.forEach(mod => {
+                let iconHtml = mod.type === 'datapacks' ? '<i class="fas fa-database"></i>' : (mod.type === 'resourcepacks' ? '<i class="fas fa-paint-brush"></i>' : '<i class="fas fa-cube"></i>');
+                if (mod.image) iconHtml = `<img src="${mod.image}" alt="cover" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=&quot;fas fa-cube&quot;></i>';">`;
+
+                const card = `
+                    <div class="card">
+                        <div class="card-top">
+                            <div class="card-icon">${iconHtml}</div>
+                            <div class="card-info">
+                                <div class="card-title">${mod.name} <span class="badge">${mod.type === 'mods' ? 'Мод' : mod.type === 'datapacks' ? 'Датапак' : 'Ресурспак'}</span></div>
+                                <div class="card-desc">${mod.desc}</div>
+                                <div class="card-meta">
+                                    <span><i class="fas fa-gamepad"></i> ${mod.version}</span>
+                                    <span><i class="fas fa-hdd"></i> ${mod.size}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-secondary" onclick="openDetailsPage('${mod.id}')">
+                                <i class="fas fa-info-circle"></i> Подробнее
+                            </button>
+                            <a href="${mod.file}" download="${mod.name}.zip" class="btn btn-primary" onclick="showThanks()">
+                                <i class="fas fa-download"></i> Скачать
+                            </a>
+                        </div>
+                    </div>
+                `;
+
+                if (mod.type === 'mods') { modsContainer.innerHTML += card; hasMods = true; }
+                else if (mod.type === 'datapacks') { dpContainer.innerHTML += card; hasDP = true; }
+                else if (mod.type === 'resourcepacks') { rpContainer.innerHTML += card; hasRP = true; }
+            });
+
+            if (!hasMods) modsContainer.innerHTML = '<div class="empty">😕 Модов пока нет.</div>';
+            if (!hasDP) dpContainer.innerHTML = '<div class="empty">😕 Датапаков пока нет.</div>';
+            if (!hasRP) rpContainer.innerHTML = '<div class="empty">😕 Ресурспаков пока нет.</div>';
+        }
+
+        function openDetailsPage(id) {
+            const mod = mods.find(m => m.id == id);
+            if (!mod) return;
+
+            if (document.getElementById('content-mods').classList.contains('active')) previousTab = 'mods';
+            else if (document.getElementById('content-datapacks').classList.contains('active')) previousTab = 'datapacks';
+            else if (document.getElementById('content-resourcepacks').classList.contains('active')) previousTab = 'resourcepacks';
+
+            const iconEl = document.getElementById('det-icon');
+            if (mod.image) {
+                iconEl.innerHTML = `<img src="${mod.image}" alt="cover" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=&quot;fas fa-cube&quot;></i>';">`;
+            } else {
+                iconEl.innerHTML = mod.type === 'datapacks' ? '<i class="fas fa-database"></i>' : (mod.type === 'resourcepacks' ? '<i class="fas fa-paint-brush"></i>' : '<i class="fas fa-cube"></i>');
+            }
+
+            const galleryEl = document.getElementById('det-gallery');
+            galleryEl.innerHTML = '';
+            if (mod.screenshots && mod.screenshots.length > 0) {
+                mod.screenshots.forEach(img => {
+                    const imgEl = document.createElement('img');
+                    imgEl.src = img;
+                    imgEl.onerror = function() {
+                        this.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90" viewBox="0 0 160 90"><rect width="160" height="90" fill="%231c2733"/><text x="50%" y="50%" fill="%236c7e91" font-family="sans-serif" font-size="12" text-anchor="middle" dy=".3em">Нет фото</text></svg>';
+                    };
+                    galleryEl.appendChild(imgEl);
+                });
+                galleryEl.style.display = 'flex';
+            } else {
+                galleryEl.style.display = 'none';
+            }
+
+            document.getElementById('det-name').textContent = mod.name;
+            document.getElementById('det-badge').textContent = mod.type === 'mods' ? 'Мод' : mod.type === 'datapacks' ? 'Датапак' : 'Ресурспак';
+            document.getElementById('det-desc').textContent = mod.desc;
+            document.getElementById('det-version').textContent = mod.version;
+            document.getElementById('det-size').textContent = mod.size;
+            document.getElementById('det-download').href = mod.file; // ТУТ ТОЖЕ СТАВИТСЯ ПРАВИЛЬНАЯ ССЫЛКА
+
+            document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+            document.getElementById('content-details').classList.add('active');
+            document.getElementById('mainTabs').style.display = 'none';
+        }
+
+        function goBack() {
+            document.getElementById('content-details').classList.remove('active');
+            document.getElementById('content-' + previousTab).classList.add('active');
+            document.getElementById('mainTabs').style.display = 'flex';
+            
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            const activeTabIndex = { 'home': 0, 'mods': 1, 'datapacks': 2, 'resourcepacks': 3 }[previousTab];
+            document.querySelectorAll('.tab')[activeTabIndex].classList.add('active');
+        }
+
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('content-' + tabId).classList.add('active');
+            if (btnElement) btnElement.classList.add('active');
+            
+            document.getElementById('mainTabs').style.display = 'flex';
+            loadMods();
+        }
+
+        // Остальные функции
+        function previewImage(input) {
+            const preview = document.getElementById('imagePreview');
+            const img = document.getElementById('previewImg');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) { img.src = e.target.result; preview.style.display = 'block'; }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.shiftKey && e.code === 'KeyA') {
+                e.preventDefault();
+                document.getElementById('adminPanel').classList.add('active');
+            }
+        });
+
+        function closeAdmin() { document.getElementById('adminPanel').classList.remove('active'); }
+
+        function loginAdmin() {
+            const password = document.getElementById('adminPassword').value;
+            if (checkPassword(password)) {
+                document.getElementById('authBlock').style.display = 'none';
+                document.getElementById('addModForm').style.display = 'block';
+                document.getElementById('loginError').style.display = 'none';
+                document.getElementById('adminPassword').value = '';
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        function addMod() {
+            const name = document.getElementById('modName').value;
+            const desc = document.getElementById('modDesc').value;
+            const file = document.getElementById('modFile').value;
+            const type = document.getElementById('modType').value;
+            const imageInput = document.getElementById('modImage');
+
+            if (!name || !desc || !file) return alert('Заполните все поля!');
+
+            const newMod = { id: Date.now(), name: name, desc: desc, file: file, type: type, version: "1.21.4+", size: "Неизвестно", downloads: 0, image: null, screenshots: [] };
+
+            if (imageInput.files && imageInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    newMod.image = e.target.result;
+                    mods.push(newMod);
+                    saveMods();
+                    finishAdd();
+                };
+                reader.readAsDataURL(imageInput.files[0]);
+            } else {
+                mods.push(newMod);
+                saveMods();
+                finishAdd();
+            }
+        }
+
+        function finishAdd() {
+            closeAdmin();
+            document.getElementById('modName').value = '';
+            document.getElementById('modDesc').value = '';
+            document.getElementById('modFile').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('addModForm').style.display = 'none';
+            document.getElementById('authBlock').style.display = 'block';
+            alert('Успешно добавлено!');
+        }
+
+        function showThanks() { setTimeout(() => document.getElementById('thanksModal').classList.add('active'), 300); }
+        function closeThanks() { document.getElementById('thanksModal').classList.remove('active'); }
+        function closeBanner() { 
+            const b = document.getElementById('tgBanner');
+            b.classList.remove('show');
+            setTimeout(() => b.style.display = 'none', 400);
+        }
+
+        async function fetchSubscriberCount() {
+            const el = document.getElementById('subscriberCount');
+            if (!el) return;
+            el.textContent = '1'; 
+            try {
+                const response = await fetch('https://t.me/s/rxqorcraft');
+                const html = await response.text();
+                const match = html.match(/<div class="tgme_page_extra">([\d\s,]+)\s*subscribers<\/div>/i);
+                if (match && match[1]) el.textContent = match[1].replace(/[\s,]/g, '');
+            } catch (error) {}
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchSubscriberCount();
+            loadMods();
+            setTimeout(() => document.getElementById('tgBanner').classList.add('show'), 2000);
+        });
+    </script>
+</body>
+</html>
